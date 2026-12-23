@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Leaderboards mockup 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Gabarito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --page: #fff; --soft: #f4f3f8; --ink: #1d1b2e; --quiet: #615e75; --line: #cfccdb; --action: #4338a8;
+  --low: #d63b3b; --mid: #f6bd3f; --high: #0f9a4c; --square: 80px;
+  --display: "Gabarito", "Trebuchet MS", sans-serif;
+  --text: "Atkinson Hyperlegible", Verdana, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+section { scroll-margin-top: 24px; }
+#groups { min-height: 100vh; } /* closing a group never shortens the page under the reader */
+body { margin: 0; background: var(--page); color: var(--ink); font: 1rem/1.5 var(--text); overflow-x: hidden; }
+h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+h1, h2, h3 { font-family: var(--display); font-weight: 800; line-height: 1.1; }
+h1 { font-size: 2.25rem; }
+h2 { font-size: 1.75rem; }
+h3 { font-size: 1.375rem; }
+button, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
+.quiet { color: var(--quiet); }
+
+.demo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 8px 24px; background: #fff8d6; border-bottom: 1px solid #e2d48f; font-size: .9375rem; }
+.demo label { display: flex; align-items: center; gap: 6px; }
+.demo output { min-width: 2em; font-weight: 700; }
+.demo button { border: 1px solid #8d8250; border-radius: 6px; background: #fff; padding: 4px 10px; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px 80px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 20px 0 28px; }
+.brand { font: 800 1.25rem/1 var(--display); }
+.nav { display: flex; gap: 24px; }
+.nav a { color: var(--quiet); text-decoration: none; padding: 8px 0; }
+.nav a[aria-current] { color: var(--ink); font-weight: 700; box-shadow: inset 0 -3px var(--ink); }
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-bottom: 16px; }
+.head > :first-child { margin-right: auto; }
+
+.games { display: grid; grid-template-columns: repeat(9, 1fr); gap: 8px; margin-bottom: 28px; }
+.game { display: flex; flex-direction: column; align-items: center; justify-content: space-between; aspect-ratio: 1 / 1.12; padding: 12px 6px; border-radius: 12px; background: var(--c); color: var(--ink); text-align: center; text-decoration: none; transition: transform .15s ease-out; }
+.game:hover { transform: translateY(-4px); }
+.game span { font-weight: 700; line-height: 1.1; min-height: 2.2em; display: grid; place-items: center; }
+.game b { font: 800 2.25rem/1 var(--display); font-variant-numeric: tabular-nums; height: 40px; display: grid; place-items: center; }
+.game em { font: 700 1.0625rem/1 var(--display); background: #fff; color: var(--ink); border-radius: 8px; height: 40px; padding: 0 16px; display: grid; place-items: center; }
+
+.today { display: grid; grid-template-columns: minmax(0, 1fr) 332px; gap: 48px 56px; align-items: center; margin-bottom: 56px; }
+.entry { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; background: var(--soft); border-radius: 16px; padding: 26px 28px; min-height: 226px; }
+.entry h2 { margin-bottom: 14px; }
+textarea { display: block; width: 100%; height: 112px; resize: vertical; padding: 12px 14px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; }
+textarea::placeholder { color: var(--quiet); opacity: 1; }
+.result { align-self: center; }
+.result h3 { margin-bottom: 6px; }
+.preview { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; }
+.quip { font: 700 1.125rem/1.3 var(--display); }
+.preview .quip { margin-bottom: 4px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-top: 10px; }
+.btn { border: 0; border-radius: 8px; padding: 11px 20px; background: var(--action); color: #fff; font-weight: 700; }
+.btn:hover { background: #342b8a; }
+.link { border: 0; background: none; padding: 6px 0; color: var(--action); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+.streak h2 b { display: inline-block; font-weight: 800; }
+.streak p { margin: 6px 0 14px; }
+.days { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
+.day { aspect-ratio: 1; border-radius: 6px; background: var(--c, #e9e7ef); }
+.now { outline: 2px solid var(--ink); outline-offset: 1px; }
+
+.groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.groups button { text-align: left; border: 2px solid var(--line); border-radius: 12px; background: #fff; padding: 16px 18px; }
+.groups button:hover { border-color: var(--ink); }
+.groups button[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.groups strong { display: block; font: 800 1.25rem/1.2 var(--display); }
+.groups small { display: block; font-size: .9375rem; color: var(--quiet); }
+.groups [aria-expanded="true"] small { color: #d6d3e4; }
+.panel { margin-top: 32px; }
+.periods { display: flex; gap: 4px; }
+.periods button { border: 0; background: none; padding: 8px 14px; border-radius: 8px; }
+.periods button[aria-pressed="true"] { background: var(--ink); color: #fff; font-weight: 700; }
+.view { display: flex; align-items: center; gap: 8px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; padding: 6px 12px; font-weight: 700; }
+.view:hover { background: var(--soft); }
+.view svg { width: 18px; height: 18px; fill: currentColor; }
+
+.board { display: grid; gap: 4px; margin-bottom: 40px; }
+.row { display: grid; grid-template-columns: 24px 56px 1fr 76px; align-items: center; gap: 12px; padding: 8px 16px; border-radius: 12px; background: var(--page); }
+.me { background: var(--soft); }
+.me .name { font-weight: 700; }
+.rank { font: 700 1.25rem/1 var(--display); }
+.total { font: 800 1.625rem/1 var(--display); text-align: right; font-variant-numeric: tabular-nums; }
+.squares { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+.square { width: var(--square); height: var(--square); flex: none; border-radius: 8px; padding: 6px 4px 8px; background: var(--c); display: flex; flex-direction: column; align-items: center; justify-content: space-between; text-align: center; }
+.square span { font-size: .8125rem; line-height: 1.05; min-height: 2.1em; display: grid; place-items: center; }
+.square b { font: 800 1.625rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.square.none { background: none; border: 2px dashed var(--line); color: var(--quiet); padding: 4px 2px 6px; }
+.square.ten { box-shadow: inset 0 0 0 4px var(--ink); }
+.square.graded { width: 96px; height: 96px; color: var(--on); }
+.square.graded span { font-weight: 700; }
+.square.graded b { font-size: 2.125rem; }
+.bar { height: 40px; margin: 6px 0; border-radius: 8px; background: #e6e4ee; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--action); border-radius: 8px; }
+.runs { display: grid; gap: 2px; margin-top: 14px; }
+.run { display: grid; grid-template-columns: 56px 1fr 76px; align-items: center; gap: 12px; padding: 7px 16px; border-radius: 12px; }
+.run .days { grid-template-columns: repeat(30, 1fr); gap: 4px; }
+.run .day { border-radius: 5px; }
+.run > :last-child { text-align: right; }
+.bit { position: fixed; width: 14px; height: 14px; border-radius: 3px; pointer-events: none; z-index: 5; }
+
+@media (max-width: 1100px) {
+  .today { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .streak { display: grid; grid-template-columns: 1fr 332px; gap: 24px; align-items: center; }
+  .row { grid-template-columns: 24px 1fr auto; }
+  .squares, .bar { grid-column: 1 / -1; grid-row: 2; }
+  .squares { justify-content: start; }
+}
+@media (max-width: 900px) { .games { grid-template-columns: repeat(5, 1fr); } }
+@media (max-width: 700px) {
+  :root { --square: 60px; }
+  .wrap { padding-inline: 16px; }
+  .nav { gap: 14px; }
+  .games { grid-template-columns: repeat(3, 1fr); }
+  .game { aspect-ratio: 1; }
+  .entry { grid-template-columns: 1fr; gap: 20px; padding: 20px; }
+  .streak { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .groups { grid-template-columns: 1fr; }
+  .row { padding: 10px; }
+  .squares { gap: 5px; }
+  .square:not(.graded) span { font-size: .6875rem; }
+  .square:not(.graded) b { font-size: 1.25rem; }
+  .run { grid-template-columns: 1fr auto; padding: 10px; gap: 6px; }
+  .run .days { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(15, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .game { transition: none; } }
+</style>
+</head>
+<body>
+<div class="demo" lang="es">
+  <span>Solo para probar el mockup:</span>
+  <label>Juego <select id="demo-game"></select></label>
+  <label>Nota <input id="demo-grade" type="range" min="1" max="10" step="0.5" value="2"> <output id="demo-out">2</output></label>
+  <button type="button" id="demo-paste">Pegar resultado</button>
+  <button type="button" id="demo-first">Pegar como primer juego del día</button>
+</div>
+<div class="wrap">
+  <header class="top">
+    <span class="brand">Daily Leaderboards</span>
+    <nav class="nav" aria-label="Main"><a href="#today" aria-current="page">Today</a><a href="#groups">Groups</a><a href="#">Profile</a></nav>
+  </header>
+  <main>
+    <section id="today">
+      <div class="head"><h1>Play today's games</h1><p id="progress"></p></div>
+      <ul class="games" id="games"></ul>
+    </section>
+
+    <div class="today">
+      <section class="entry">
+        <div>
+          <h2><label for="paste">Paste your result</label></h2>
+          <textarea id="paste" placeholder="Copy the share text from your game and paste it here"></textarea>
+        </div>
+        <div class="result" id="result" aria-live="polite"></div>
+      </section>
+      <section class="streak">
+        <div><h2 id="streak-title" aria-live="polite"></h2><p id="streak-note"></p></div>
+        <ol class="days" id="days" aria-label="Your last 30 days"></ol>
+      </section>
+    </div>
+
+    <section id="groups">
+      <div class="head"><h2>Your groups</h2></div>
+      <div class="groups" id="group-list"></div>
+      <div class="panel" id="panel" hidden>
+        <div class="head">
+          <h2 id="group-name" tabindex="-1"></h2>
+          <div class="periods" role="group" aria-label="Period">
+            <button type="button" data-p="day" aria-pressed="true">Today</button>
+            <button type="button" data-p="week" aria-pressed="false">This week</button>
+            <button type="button" data-p="all" aria-pressed="false">All time</button>
+          </div>
+          <button class="view" id="measure" type="button"></button>
+          <button class="view" id="view" type="button"></button>
+        </div>
+        <ol class="board" id="board"></ol>
+        <h3>Streaks</h3>
+        <ul class="runs" id="runs"></ul>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+// Each reader takes a real share text and returns [grade before rounding, what to show].
+// Grades follow docs/plan.md.
+const part = (pattern, per, unit) => (text) => { const m = text.match(pattern); return m && [m[1] / per, `${m[1]} ${unit}`]; };
+const heights = { "🟨": 100, "🟥": 64, "🟧": 32, "🟩": 16, "🟦": 8, "⬜": 4, "⬛": 0 };
+const games = [
+  { name: "Krillion", color: "#ff7f66", url: "https://krillion.io", is: /^krillion #/i,
+    read: part(/^krillion #\d+[^\n]*\n\s*(\d+)/i, 70, "points"), sample: (g) => `Krillion #160 🦐\n${Math.round(g * 70)}`,
+    lines: [
+      ["Even the plankton had better answers.", "You didn't sink. You floated, like garbage.", "You dove into the kiddie pool. Head first."],
+      ["So obvious, the fish finished your sentences.", "The seafloor is still waiting for you.", "That's snorkeling, not diving."],
+      ["Deep enough to get your hair wet.", "Halfway down. The good fish live lower.", "The squid gave you a polite nod."],
+      ["You went deep enough to make the fish nervous.", "Rare answers from a rare mind.", "It's getting dark down there. Good sign."],
+      ["Submarines have turned back sooner.", "The anglerfish dimmed its light out of respect."],
+      ["You hit the bottom of the ocean. On purpose.", "One in a krillion. Literally."],
+    ] },
+  { name: "MapTap", color: "#f7b731", url: "https://maptap.gg", is: /maptap/i,
+    read: part(/final score:\s*(\d+)/i, 100, "points"), sample: (g) => `www.maptap.gg December 23\nFinal score: ${Math.round(g * 100)}`,
+    lines: [
+      ["Somewhere, your geography teacher just resigned.", "That wasn't a guess. It was a cry for help.", "Right planet, at least."],
+      ["You tapped with confidence. Wrong ocean, though.", "Never offer anyone directions.", "Even Columbus was less lost."],
+      ["Right continent, most of the time.", "You'd get home, with a few wrong turns.", "Not lost. Just taking the scenic route."],
+      ["Pack your bags, you know the way.", "Your sense of direction actually works.", "Taxi drivers would trust you."],
+      ["Airline pilots want your number.", "Atlases ask you for corrections."],
+      ["Satellites check their work against yours.", "The globe has no secrets left."],
+    ] },
+  { name: "Matinee Year", color: "#b9c651", url: "https://matineegame.com/s", is: /matinee #[^\n]*\/10\b/i,
+    read: part(/([\d.]+)\/10\b/, 1, "out of 10"), sample: (g) => `Matinee #33 🍿 ${g}/10\nmatineegame.com/s`,
+    lines: [
+      ["The critics walked out. Your dignity went with them.", "Right film, wrong century.", "The popcorn machine knows more about cinema."],
+      ["Your best scene was the end credits.", "Your guesses should have stayed in the trailer.", "Two stars, and one was for showing up."],
+      ["A decent rental for a rainy Sunday.", "Mixed reviews, but people stayed seated.", "Good supporting role. Not the lead yet."],
+      ["The critics are smiling. Suspicious.", "You clearly pay attention to the credits.", "Worth the full ticket price."],
+      ["You remember premieres you never went to.", "The Academy would like a word. A nice one."],
+      ["Standing ovation. Best picture. Roll credits.", "A perfect score. Even the critics cried."],
+    ] },
+  { name: "Matinee Film", color: "#6cc47b", url: "https://matineegame.com/g", is: /matinee #[^\n]*\/50\b/i,
+    read: part(/([\d.]+)\/50\b/, 5, "out of 50"), sample: (g) => `💎 Matinee #33 · ${g * 5}/50\nmatineegame.com/g`,
+    lines: [
+      ["Straight to DVD, and nobody rented it.", "The whole planet has seen that one. Twice.", "Hidden gem? You found gravel."],
+      ["Your deep cut was a superhero sequel.", "Your film taste came free with the flight.", "Home movies have more mystery."],
+      ["Some gems, some gravel.", "You've been past the first page of the catalog.", "Almost obscure. Try something with subtitles."],
+      ["Film students are taking notes.", "The video store clerk finally respects you.", "Now that's a deep cut."],
+      ["You found films their directors forgot.", "Picks so rare they belong in a museum."],
+      ["Oscar night, and every statue is yours.", "All gems, no gravel. Flawless."],
+    ] },
+  { name: "Eraly", color: "#35bdb0", url: "https://eraly.io", is: /^eraly #/i,
+    read: part(/(\d+)\/700/, 70, "points"), sample: (g) => `Eraly #69 · I travelled to 1760 AD\n${Math.round(g * 70)}/700`,
+    lines: [
+      ["History would like to forget this one.", "You missed by so much, the dinosaurs waved.", "Your time machine exploded on takeoff."],
+      ["Wrong century, great confidence.", "Your time machine needs a mechanic.", "Even the sundial is embarrassed."],
+      ["Right era, wrong party.", "Your time machine works. The brakes don't.", "History remembers you. Vaguely."],
+      ["You did the reading. It shows.", "Your time machine passed inspection.", "The past looks good on you."],
+      ["You remember things you weren't alive for.", "Historians will cite this."],
+      ["You were there, weren't you? Admit it.", "Seven for seven. History bows to you."],
+    ] },
+  { name: "Huedle", color: "#6bb8f0", url: "https://www.huedle.uk", is: /huedle #/i,
+    read: part(/(\d+)\s*\/\s*1000/, 100, "points"), sample: (g) => `🎨 Huedle #357\n⭐ ${Math.round(g * 100)} / 1000`,
+    lines: [
+      ["A beige wall has a better eye for color.", "You sorted it like a laundry accident.", "A toddler with crayons wants a rematch."],
+      ["That gradient has trust issues now.", "Bold choice. The tiles disagree.", "Rainbows do this without hands."],
+      ["The colors get along. Mostly.", "A little bumpy, but it's a gradient.", "You'd pass as a decorator. From a distance."],
+      ["Paint shops would hire you.", "That's a smooth piece of work.", "The tiles are quietly impressed."],
+      ["Smoother than a sunset.", "Rainbows are asking you for advice."],
+      ["Not one tile dared to argue.", "Your eyes belong in a museum. In a good way."],
+    ] },
+  { name: "Farflung", color: "#9ca0f5", url: "https://farflung.game", is: /^farflung #/i,
+    read: part(/(\d+)\/500 km/i, 50, "km"), sample: (g) => `Farflung #80 · ${Math.round(g * 50)}/500 km`,
+    lines: [
+      ["You packed for the world and reached the driveway.", "Your passport is still in its wrapper.", "You missed whole countries. They're quite big."],
+      ["Farflung? More like next door.", "Everyone picked that country. Everyone.", "The plane left. You're still at security."],
+      ["A solid layover. Not quite an adventure.", "You left the airport, at least.", "Halfway there. The snacks were good."],
+      ["Your suitcase has seen things.", "Passport control just waves you through.", "You travel well, even sitting down."],
+      ["You went places tour guides can't spell.", "That country thanks you for remembering it."],
+      ["All 500 km. There's no map left.", "The far end of the world says hello."],
+    ] },
+  { name: "Noillirk", color: "#cb8be6", url: "https://playdaily.org/noillirk", is: /^noillirk/i,
+    read: (text) => { const s = [...text].filter((c) => c in heights); const n = sum(s.map((c) => heights[c])); return s.length ? [n / 70, `${n} points`] : null; },
+    sample: (g) => {
+      let left = g * 70, out = "";
+      for (let i = 0; i < 7; i++) { const [c, n] = Object.entries(heights).find(([, n]) => n <= left + .5); out += c; left -= n; }
+      return `Noillirk 🎈 The Daily Climb · No. 88\n\n${out}`;
+    },
+    lines: [
+      ["Nobody else said that. Nobody ever will.", "The crowd zigged. You fell off the mountain.", "Your balloon went down with all its passengers."],
+      ["You had to think like everyone. You couldn't.", "Your balloon has a slow leak.", "Too unique. That's not a compliment here."],
+      ["Half the crowd agrees. The other half is worried.", "You're normal on weekdays.", "The view is fine from halfway up."],
+      ["You read the crowd like a menu.", "The crowd nods. You're one of them.", "Nice altitude. Mind the birds."],
+      ["Your balloon needs air traffic control.", "Basic has never looked this good."],
+      ["Perfectly average. The highest honor here.", "You are the crowd. All of it."],
+    ] },
+  { name: "The Daily Set", color: "#f490ba", url: "https://setpuzzle.com", is: /^the daily set/i,
+    read: (text) => { const m = text.match(/(\d+):(\d\d)/); return m && [10 - Math.max(0, m[1] * 60 + +m[2] - 30) / 60, `${m[1]}:${m[2]} minutes`]; },
+    sample: (g) => { const s = 30 + (10 - g) * 60; return `The Daily Set 🎯 Dec 23\n\n⏱️ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; },
+    lines: [
+      ["Six Sets. One geological era.", "The cards aged while you stared.", "Tomorrow's puzzle almost arrived first."],
+      ["Glaciers would like you to hurry up.", "The clock is asking for overtime pay.", "The Sets were right there. All of them."],
+      ["Not fast, not slow. Very human.", "You found them before lunch.", "The clock yawned, but only once."],
+      ["Six Sets before the kettle boiled.", "The cards didn't have time to hide.", "Quick eyes. Keep them."],
+      ["The clock barely got started.", "That was so fast it should be illegal."],
+      ["Casinos just banned you, to be safe.", "Blink and you'd miss it. You didn't blink."],
+    ] },
+];
+
+// Made-up players. "joined" is how many days ago they started.
+const people = {
+  You: { plays: .72, rests: .05, level: 7.2, day: [0, 7.9, 6.5, 8.2, 7.1, 8.8, 0, 6.4, 2.8] },
+  Mora: { plays: .86, rests: .03, level: 7.3, day: [9.1, 8.3, 7.5, 6.0, 8.4, 7.2, 8.0, 0, 7.5] },
+  Ana: { plays: .78, rests: .05, level: 7.1, day: [7.7, 9.2, 8.0, 0, 6.9, 8.1, 0, 7.0, 6.2] },
+  Leo: { plays: .62, rests: .12, level: 7.5, joined: 40, day: [8.8, 6.1, 0, 7.4, 0, 9.3, 7.7, 8.1, 0] },
+  Teo: { plays: .38, rests: .25, level: 8.3, day: [5.2, 0, 7.0, 0, 6.3, 0, 0, 0, 9.5] },
+  Sol: { plays: .8, rests: .04, level: 6.4, day: [6.1, 5.4, 7.7, 6.8, 0, 7.0, 5.9, 7.2, 4.1] },
+  Nico: { plays: .55, rests: .15, level: 7.8, day: [0, 8.6, 0, 7.9, 8.8, 0, 0, 6.6, 0] },
+  Iris: { plays: .7, rests: .08, level: 7.0, day: [7.4, 0, 6.2, 0, 0, 8.4, 6.6, 0, 0] },
+  Dad: { plays: .5, rests: .02, level: 6.0, day: [4.3, 9.4, 0, 0, 8.9, 0, 5.1, 0, 1.0] },
+  Lu: { plays: .75, rests: .06, level: 7.6, day: [8.2, 7.1, 8.8, 7.3, 6.0, 9.1, 7.0, 0, 6.9] },
+};
+const groups = [
+  { name: "Sunday crew", members: ["You", "Mora", "Ana", "Leo", "Teo"] },
+  { name: "Office", members: ["You", "Sol", "Nico", "Iris"] },
+  { name: "Family", members: ["You", "Dad", "Lu"] },
+];
+const $ = (id) => document.getElementById(id);
+const all = (q) => document.querySelectorAll(q);
+const sum = (list) => list.reduce((a, b) => a + b, 0);
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let seed = 11;
+const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+for (const [name, p] of Object.entries(people)) {
+  p.name = name;
+  p.history = Array.from({ length: (p.joined || 90) - 1 }, () => {
+    const rest = random() < p.rests, share = p.plays * (.45 + random() * .8);
+    return games.map(() => {
+      const plays = random() < share, grade = p.level + (random() + random() - 1) * 4;
+      return plays && !rest ? Math.round(Math.min(10, Math.max(1, grade)) * 10) / 10 : 0;
+    });
+  });
+  if (name === "You") { // give the demo a 12-day streak
+    p.history[77].fill(0);
+    for (const d of p.history.slice(78)) if (!d.some(Boolean)) d[1] = 7.4;
+  }
+  p.history.push(p.day); // the last day is today, a Wednesday
+}
+const me = people.You, span = { day: 1, week: 3, all: 90 };
+let period = "day", view = "squares", measure = "total", group = null;
+
+const averaging = () => measure === "average";
+const oneDecimal = (g) => g === 10 ? "10" : g.toFixed(1);
+const show = (g) => period === "all" && !averaging() ? String(Math.round(g)) : oneDecimal(g);
+function score(p, range = period, average = averaging()) {
+  const days = p.history.slice(-span[range]);
+  const sums = games.map((_, i) => sum(days.map((d) => d[i])));
+  // An average counts every possible game: one that wasn't played is a 0.
+  return average ? { list: sums.map((s) => s / days.length), total: sum(sums) / (days.length * games.length) } : { list: sums, total: sum(sums) };
+}
+const ranked = (g, ...how) => g.members.map((n) => ({ ...people[n], ...score(people[n], ...how) })).sort((a, b) => b.total - a.total);
+const blend = (at) => at <= .5 ? `color-mix(in oklch, var(--mid) ${at * 200}%, var(--low))` : `color-mix(in oklch, var(--high) ${at * 200 - 100}%, var(--mid))`;
+
+function drawGames() {
+  const done = me.day.filter(Boolean).length;
+  $("progress").textContent = done === 9 ? "You played all 9 games" : `${done} of 9 played`;
+  $("games").innerHTML = games.map((g, i) => `<li><a class="game" data-play="${i}" style="--c:${g.color}" href="${g.url}" target="_blank" rel="noopener"
+    aria-label="${g.name}, ${me.day[i] ? `your grade is ${oneDecimal(me.day[i])}` : "not played yet"}. Opens the game in a new tab"><span>${g.name}</span>${me.day[i] ? `<b>${oneDecimal(me.day[i])}</b>` : "<em>Play</em>"}</a></li>`).join("");
+}
+
+function streakOf(p) {
+  const counts = p.history.map((d) => d.filter(Boolean).length);
+  let run = 0, best = 0;
+  counts.forEach((n, i) => { if (n || i < counts.length - 1) run = n ? run + 1 : 0; best = Math.max(best, run); });
+  return { counts, run, best };
+}
+const days = (n) => `${n} ${n === 1 ? "day" : "days"}`;
+const cells = (counts) => counts.slice(-30).map((n, i) => {
+  const date = new Date(2026, 11, 23 - 29 + i).toLocaleDateString("en", { month: "long", day: "numeric" });
+  return `<li class="day ${i === 29 ? "now" : ""}" role="img" aria-label="${date}: ${n} of 9 games" title="${date}: ${n} of 9 games" ${n ? `style="--c:${blend((n - 1) / 8)}"` : ""}></li>`;
+}).join("");
+function drawStreak() {
+  const { counts, run, best } = streakOf(me);
+  $("streak-title").innerHTML = `<b>${run}</b> ${run === 1 ? "day" : "days"} in a row`;
+  $("streak-note").textContent = `Your best streak is ${days(best)}.`;
+  $("days").innerHTML = cells(counts);
+}
+function animateStreak() {
+  if (still) return;
+  const run = streakOf(me).run, list = [...$("days").children].slice(-Math.min(run, 30));
+  list.forEach((cell, i) => {
+    const last = i === list.length - 1;
+    cell.animate(last
+      ? [{ transform: "scale(0)" }, { transform: "scale(1.6) rotate(12deg)", offset: .6 }, { transform: "none" }]
+      : [{ transform: "none" }, { transform: "translateY(-9px)" }, { transform: "none" }],
+      { duration: last ? 600 : 320, delay: 350 + i * 70, fill: last ? "backwards" : "none", easing: "ease-out" });
+  });
+  $("streak-title").firstElementChild.animate(
+    [{ transform: "translateY(100%)", opacity: 0 }, { transform: "scale(1.7)", opacity: 1, offset: .5 }, { transform: "none", opacity: 1 }],
+    { duration: 700, delay: 350 + list.length * 70, fill: "backwards", easing: "ease-out" });
+}
+
+function drawGroups() {
+  $("group-list").innerHTML = groups.map((g, i) => {
+    const place = ranked(g, "day", false).findIndex((p) => p.name === "You") + 1;
+    const others = g.members.slice(1), names = others.slice(0, -1).join(", ") + " and " + others.at(-1);
+    return `<button type="button" data-g="${i}" aria-expanded="${g === group}" aria-controls="panel"><strong>${g.name}</strong>
+      <small>You, ${names}</small><small>You're ${["", "1st", "2nd", "3rd", "4th", "5th"][place]} of ${g.members.length} today</small></button>`;
+  }).join("");
+  all("[data-g]").forEach((b) => b.onclick = () => {
+    const next = groups[b.dataset.g];
+    group = group === next ? null : next;
+    $("board").innerHTML = "";
+    drawGroups(); drawPanel();
+    document.querySelector(`[data-g="${b.dataset.g}"]`).focus({ preventScroll: true });
+    if (!group) return;
+    $("groups").scrollIntoView();
+    if (!still) $("panel").animate(
+      [{ opacity: 0, clipPath: "inset(0 0 100% 0)" }, { opacity: 1, clipPath: "inset(0 -8px -8px -8px)" }],
+      { duration: 550, easing: "cubic-bezier(.2,.8,.2,1)" });
+  });
+}
+const square = (i, g) => `<div class="square ${g ? "" : "none"} ${g === 10 && period === "day" ? "ten" : ""}" style="--c:${games[i].color}"><span>${games[i].name}</span><b>${g ? show(g) : "–"}</b></div>`;
+function drawPanel() {
+  $("panel").hidden = !group;
+  if (!group) return;
+  const before = {};
+  for (const row of $("board").children) before[row.dataset.name] = row.getBoundingClientRect().top;
+  const rows = ranked(group), full = averaging() ? 10 : period === "day" ? 90 : rows[0].total;
+  $("group-name").textContent = group.name;
+  $("board").innerHTML = rows.map((p, i) => `<li class="row ${p.name === "You" ? "me" : ""}" data-name="${p.name}">
+    <span class="rank">${i + 1}</span><span class="name">${p.name}</span>
+    ${view === "squares" ? `<div class="squares">${p.list.map((g, n) => square(n, g)).join("")}</div>` : `<div class="bar"><i style="width:${p.total / full * 100}%"></i></div>`}
+    <span class="total">${p.total.toFixed(averaging() ? 2 : 1)}</span></li>`).join("");
+  $("measure").textContent = averaging() ? "Show total" : "Show average";
+  $("view").innerHTML = view === "squares"
+    ? '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M0 2h18v4H0zM0 7h12v4H0zM0 12h7v4H0z"/></svg>Show bars'
+    : '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M0 0h8v8H0zM10 0h8v8h-8zM0 10h8v8H0zM10 10h8v8h-8z"/></svg>Show squares';
+  $("runs").innerHTML = group.members.map((n) => ({ n, ...streakOf(people[n]) })).sort((a, b) => b.run - a.run)
+    .map((s) => `<li class="run ${s.n === "You" ? "me" : ""}"><span class="name">${s.n}</span><ol class="days">${cells(s.counts)}</ol><b>${days(s.run)}</b></li>`).join("");
+  if (still) return;
+  for (const row of $("board").children) {
+    const y = before[row.dataset.name] - row.getBoundingClientRect().top;
+    if (y) row.animate([{ transform: `translateY(${y}px)` }, { transform: "none" }], { duration: 450, easing: "cubic-bezier(.2,.8,.2,1)" });
+  }
+}
+
+function celebrate(spot) {
+  if (still) return;
+  const box = spot.getBoundingClientRect(), x = box.left + box.width / 2, y = box.top + box.height / 2;
+  spot.style.position = "relative"; spot.style.zIndex = 6;
+  spot.animate([
+    { transform: "scale(1)" }, { transform: "scale(1.45) rotate(-8deg)", offset: .25 }, { transform: "scale(1.45) rotate(8deg)", offset: .5 },
+    { transform: "scale(1.45)", offset: .7 }, { transform: "scale(1)" }], { duration: 1100, easing: "ease-in-out" });
+  for (let i = 0; i < 60; i++) {
+    const bit = document.createElement("span"), angle = Math.random() * Math.PI * 2, far = 100 + Math.random() * 210;
+    bit.className = "bit"; bit.style.cssText = `left:${x - 7}px;top:${y - 7}px;background:${games[i % 9].color}`;
+    document.body.append(bit);
+    const dx = Math.cos(angle) * far, dy = Math.sin(angle) * far * .8 - 40, turn = Math.random() * 720 - 360;
+    bit.animate([
+      { transform: "scale(.4)", opacity: 1 },
+      { transform: `translate(${dx}px, ${dy}px) rotate(${turn / 2}deg)`, opacity: 1, offset: .45, easing: "ease-in" },
+      { transform: `translate(${dx * 1.15}px, ${dy + 240}px) rotate(${turn}deg)`, opacity: 0 },
+    ], { duration: 1300 + Math.random() * 500, easing: "ease-out" }).onfinish = () => bit.remove();
+  }
+}
+
+const tiers = [3, 5, 7, 9, 10, 11]; // each group of lines covers grades below its number; 10 has its own
+const lastLine = {};
+function pickLine(i, grade) { // never the same line twice in a row
+  const list = games[i].lines[tiers.findIndex((top) => grade < top)];
+  const options = list.filter((l) => l !== lastLine[i]);
+  return lastLine[i] = options[Math.floor(Math.random() * options.length)];
+}
+function drawResult(html) {
+  $("result").innerHTML = html || `<h3>One paste per game</h3><p>Play a game, copy its share text and paste it here. You'll see your grade before you save it.</p>`;
+}
+function read() {
+  const text = $("paste").value.trim();
+  if (!text) return drawResult();
+  const i = games.findIndex((g) => g.is.test(text)), found = games[i]?.read(text);
+  if (!found || !(found[0] <= 10)) return drawResult(`<h3>We can't read this result</h3><p>Copy the full share text from your game and paste it again.</p>`);
+  const { name } = games[i];
+  if (me.day[i]) return drawResult(`<h3>${name} is already saved</h3><p>You can add one result per game each day.</p>`);
+  const grade = Math.max(1, Math.round(found[0] * 10) / 10), line = pickLine(i, grade);
+  drawResult(`<div class="preview"><div class="square graded" style="--c:${blend((grade - 1) / 9)};--on:${grade < 2.5 ? "#fff" : "var(--ink)"}"><span>${name}</span><b>${oneDecimal(grade)}</b></div>
+    <div><p class="quip">${line}</p><p>${found[1]}</p></div></div>
+    <p class="quiet">Saved results can't be changed.</p>
+    <div class="actions"><button class="btn" id="save" type="button">Save result</button><button class="link" id="discard" type="button">Discard</button></div>`);
+  $("discard").onclick = () => { $("paste").value = ""; drawResult(); };
+  $("save").onclick = () => {
+    const first = !me.day.some(Boolean);
+    me.day[i] = grade;
+    $("paste").value = "";
+    drawResult(`<h3>${grade === 10 ? `A perfect 10 in ${name}` : `${name} saved`}</h3><p>${line}</p>`);
+    drawAll();
+    const spot = document.querySelector(`[data-play="${i}"]`), target = (first && grade < 10 ? document.querySelector(".streak") : spot).getBoundingClientRect();
+    if (target.top < 0 || target.bottom > innerHeight) scrollBy({ top: target.top + target.height / 2 - innerHeight / 2, behavior: "instant" });
+    if (first) animateStreak();
+    if (grade === 10) celebrate(spot);
+    else if (!still) spot.animate([{ transform: "scale(.6)" }, { transform: "scale(1.12)", offset: .6 }, { transform: "none" }], { duration: 350, easing: "ease-out" });
+  };
+}
+function drawAll() { drawGames(); drawStreak(); drawGroups(); drawPanel(); }
+
+const links = all('.nav a[href^="#"]:not([href="#"])');
+function markSection() {
+  const here = $("groups").getBoundingClientRect().top < innerHeight * .4 ? "#groups" : "#today";
+  links.forEach((a) => a.getAttribute("href") === here ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+}
+addEventListener("scroll", markSection, { passive: true });
+$("paste").oninput = read;
+all("[data-p]").forEach((b) => b.onclick = () => {
+  period = b.dataset.p;
+  all("[data-p]").forEach((o) => o.setAttribute("aria-pressed", o === b));
+  drawPanel();
+});
+$("view").onclick = () => { view = view === "squares" ? "bars" : "squares"; drawPanel(); };
+$("measure").onclick = () => { measure = averaging() ? "total" : "average"; drawPanel(); };
+
+// Mockup controls only: they write share text into the box, as a player would paste it.
+$("demo-game").innerHTML = games.map((g, i) => `<option value="${i}">${g.name}</option>`).join("");
+$("demo-grade").oninput = () => { $("demo-out").textContent = $("demo-grade").value; };
+function demo(first) {
+  const i = +$("demo-game").value;
+  if (first) me.day.fill(0);
+  me.day[i] = 0;
+  drawAll();
+  $("paste").value = games[i].sample(+$("demo-grade").value);
+  read();
+}
+$("demo-paste").onclick = () => demo(false);
+$("demo-first").onclick = () => demo(true);
+drawResult(); drawAll();
+</script>
+</body>
+</html>

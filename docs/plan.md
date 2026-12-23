@@ -8,17 +8,23 @@ Django REST Framework, PostgreSQL, React + TypeScript, Tailwind CSS, Docker Comp
 
 ## Product rules
 
-- **Input:** the user pastes the game's share text. The app shows a preview (game, score, grade) and saves only after confirmation.
+- **Input:** pasting the game's share text is the only way to enter a result. The app shows a preview (game, score, grade) and saves only after confirmation.
 - **Results are final:** one per user, game and puzzle. No editing or deleting.
 - **Date:** a result counts for the date of its puzzle. It is accepted only while that puzzle is the current one in its game. Some games reset at local midnight, Noillirk at midnight UTC.
 - **"Today"** uses the time zone of each user.
 - **Grade:** every result becomes a grade from 1 to 10, minimum 1. A day's total is the **sum** of grades, to reward playing every game.
+- **Average:** shown as an alternative to the sum, for every period. It divides by every possible game since the player joined, so a game that was not played counts as 0 out of 10.
 - **Streak:** one per user. A day counts if at least one game was played, whatever the score. Today's missing result does not break it until midnight. The best streak is stored too.
-- **Activity map:** one square per day, from red (few games) to green (all games), empty if none. Colour depends on games played / games available that day. Hover shows the count, such as "5 of 9".
-- **Groups:** private, joined by invite link. A user can be in several. The creator can remove members and renew the link. Results count from the day a member joins.
+- **Activity map:** one square per day, from red (few games) to green (all games), empty if none. Colour depends on games played / games available that day, on a red to green gradient. It shows the last 30 days. Hover shows the count, such as "5 of 9".
+- **Groups:** private, joined by invite link. A user can be in several. The creator can remove members and renew the link. Results count from the day a member joins. Members can see each other's streaks and activity maps.
 - **Leaderboards:** per game and combined; day, week (Monday to Sunday) and all time. Ties share a position.
+- **Comments on results:** each game has short jokes in six levels (under 3, 3 to 4.9, 5 to 6.9, 7 to 8.9, 9 to 9.9, and 10). Low grades get acid humour, high grades get praise.
 - **Accounts:** email and password, Django session cookies.
 - **Language:** interface and code in English.
+
+## Design
+
+Approved mockup: `docs/design/mockup-3.html`. The page opens with one square per game, linking to the game's site. Pasting and the user's own streak come next. The leaderboard and the members' streaks appear after choosing a group, as squares or as single-colour bars. A perfect 10 and a new streak day each have an animation.
 
 ## Games
 
@@ -26,8 +32,8 @@ Django REST Framework, PostgreSQL, React + TypeScript, Tailwind CSS, Docker Comp
 |---|---|---|
 | Krillion | points | points / 70 |
 | MapTap | final score | points / 100 |
-| Matinee /s | rating | same value |
-| Matinee /g | points out of 50 | points / 5 |
+| Matinee Year | rating | same value |
+| Matinee Film | points out of 50 | points / 5 |
 | Eraly | points out of 700 | points / 70 |
 | Huedle | points out of 1000 | points / 100 |
 | Farflung | km out of 500 | km / 50 |
@@ -36,7 +42,7 @@ Django REST Framework, PostgreSQL, React + TypeScript, Tailwind CSS, Docker Comp
 
 Noillirk squares: yellow 100, red 64, orange 32, green 16, blue 8, white 4, black 0.
 
-The first three games are Krillion, MapTap and Matinee /s.
+The first three games are Krillion, MapTap and Matinee Year.
 
 ## Stages
 
