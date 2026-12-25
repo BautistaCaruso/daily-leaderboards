@@ -15,8 +15,8 @@ Django REST Framework, PostgreSQL, React + TypeScript, Tailwind CSS, Docker Comp
 - **Grade:** every result becomes a grade from 1 to 10, minimum 1. A day's total is the **sum** of grades, to reward playing every game.
 - **Average:** shown as an alternative to the sum, for every period. It divides by every possible game since the player joined, so a game that was not played counts as 0 out of 10.
 - **Streak:** one per user. A day counts if at least one game was played, whatever the score. Today's missing result does not break it until midnight. The best streak is stored too.
-- **Activity map:** one square per day, from red (few games) to green (all games), empty if none. Colour depends on games played / games available that day, on a red to green gradient. It shows the last 30 days. Hover shows the count, such as "5 of 9".
-- **Groups:** private, joined by invite link. A user can be in several. The creator can remove members and renew the link. Results count from the day a member joins. Members can see each other's streaks and activity maps.
+- **Activity map:** one square per day, for the last 30 days. Colour depends on the day's total (the sum of its grades), so it rewards both playing more games and playing them well. One orange scale in four equal levels, up to 10 points per available game: with 9 games, 1 to 22, 23 to 45, 46 to 67, and 68 to 90. Grey if no games were played. Hover shows both numbers, such as "47.7 points, 7 of 9 games". A small "i" button explains the colours.
+- **Groups:** private, joined by invite link. Any user can create one by giving it a name (up to 30 characters) and becomes its first member. Every member can copy the invite link. A user can be in several. The creator can remove members and renew the link. Results count from the day a member joins. Pasting an invite link shows the group's name and members before joining. Any member can leave, after confirming; they disappear from its leaderboard, and if they come back their results count from that new day. A group with no members left is deleted. Members can see each other's streaks and activity maps.
 - **Leaderboards:** per game and combined; day, week (Monday to Sunday) and all time. Ties share a position.
 - **Comments on results:** each game has short jokes in six levels (under 3, 3 to 4.9, 5 to 6.9, 7 to 8.9, 9 to 9.9, and 10). Low grades get acid humour, high grades get praise.
 - **Accounts:** email and password, Django session cookies.
@@ -24,7 +24,7 @@ Django REST Framework, PostgreSQL, React + TypeScript, Tailwind CSS, Docker Comp
 
 ## Design
 
-Approved mockup: `docs/design/mockup-3.html`. The page opens with one square per game, linking to the game's site. Pasting and the user's own streak come next. The leaderboard and the members' streaks appear after choosing a group, as squares or as single-colour bars. A perfect 10 and a new streak day each have an animation.
+Approved mockup: `docs/design/mockup-3.html`. The page opens with one square per game, linking to the game's site. Pasting and the user's own streak come next. The leaderboard appears after choosing a group, as squares or as single-colour bars. The members' streaks are below it, folded until clicked. A perfect 10 and a new streak day each have an animation.
 
 ## Games
 
