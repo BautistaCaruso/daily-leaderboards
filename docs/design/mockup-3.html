@@ -10,6 +10,7 @@
 <style>
 :root {
   --page: #fff; --soft: #f4f3f8; --ink: #1d1b2e; --quiet: #615e75; --line: #cfccdb; --action: #4338a8;
+  --day1: #ffdfba; --day2: #ffb25e; --day3: #f3761b; --day4: #b83608;
   --low: #d63b3b; --mid: #f6bd3f; --high: #0f9a4c; --square: 80px;
   --display: "Gabarito", "Trebuchet MS", sans-serif;
   --text: "Atkinson Hyperlegible", Verdana, sans-serif;
@@ -29,6 +30,7 @@ button, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
 .quiet { color: var(--quiet); }
+[hidden] { display: none !important; }
 
 .demo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 8px 24px; background: #fff8d6; border-bottom: 1px solid #e2d48f; font-size: .9375rem; }
 .demo label { display: flex; align-items: center; gap: 6px; }
@@ -70,6 +72,16 @@ textarea::placeholder { color: var(--quiet); opacity: 1; }
 .streak p { margin: 6px 0 14px; }
 .days { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; }
 .day { aspect-ratio: 1; border-radius: 6px; background: var(--c, #e9e7ef); }
+.titled { display: flex; align-items: center; gap: 10px; }
+.info { position: relative; flex: none; width: 22px; height: 22px; padding: 0; border: 2px solid var(--quiet); border-radius: 50%; background: none; color: var(--quiet); font: 700 .8125rem/1 var(--text); display: grid; place-items: center; }
+.info::after { content: ""; position: absolute; inset: -10px; } /* larger area to tap */
+.info:hover { border-color: var(--ink); color: var(--ink); }
+.rules { position: absolute; inset: auto; margin: 0; width: min(300px, calc(100vw - 32px)); padding: 16px 18px; border: 2px solid var(--ink); border-radius: 12px; background: #fff; color: var(--ink); font-size: .9375rem; line-height: 1.4; }
+.rules.up { transform: translateY(-100%); }
+.rules h3 { font-size: 1.125rem; margin-bottom: 10px; }
+.levels { display: grid; gap: 6px; margin-top: 14px; }
+.levels li { display: flex; align-items: center; gap: 10px; }
+.levels i { width: 24px; height: 24px; border-radius: 5px; background: var(--c, #e9e7ef); }
 .now { outline: 2px solid var(--ink); outline-offset: 1px; }
 
 .groups { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
@@ -79,6 +91,31 @@ textarea::placeholder { color: var(--quiet); opacity: 1; }
 .groups strong { display: block; font: 800 1.25rem/1.2 var(--display); }
 .groups small { display: block; font-size: .9375rem; color: var(--quiet); }
 .groups [aria-expanded="true"] small { color: #d6d3e4; }
+.join { background: var(--soft); border-radius: 16px; padding: 22px 24px; margin-bottom: 16px; }
+.join label { display: block; font: 700 1.125rem/1.3 var(--display); margin-bottom: 8px; }
+.join input { display: block; width: 100%; padding: 11px 14px; border: 2px solid var(--ink); border-radius: 8px; background: #fff; font: inherit; color: inherit; }
+.join input::placeholder { color: var(--quiet); opacity: 1; }
+.found { margin-top: 12px; }
+.invite { margin: 0 0 24px; }
+.runs + .invite, .runs[hidden] + .invite { margin: 32px 0 0; }
+.copy { display: flex; gap: 10px; }
+.copy input { flex: 1; min-width: 0; }
+.copy .btn { flex: none; min-width: 116px; }
+.found strong { font: 800 1.25rem/1.2 var(--display); }
+.note:not(:empty) { margin-bottom: 16px; }
+.fold { display: flex; align-items: center; gap: 8px; border: 0; background: none; padding: 4px 0; font: inherit; }
+.fold::before { content: ""; width: 9px; height: 9px; margin: 0 4px 0 2px; border: solid currentColor; border-width: 0 3px 3px 0; transform: rotate(-45deg); transition: transform .15s ease-out; }
+.fold[aria-expanded="true"]::before { transform: rotate(45deg); }
+.leave { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line); }
+.outline { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 46px; height: 46px; padding: 0 16px; border: 2px solid currentColor; border-radius: 8px; background: #fff; color: var(--ink); font-weight: 700; }
+.outline:hover { background: var(--soft); }
+.outline svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.outline.icon { padding: 0; }
+.outline.danger { color: #b3261e; }
+.outline.danger:hover { background: #fdeeed; }
+.actions .outline { margin-left: -8px; } /* closer to the main button */
+.btn.danger { background: #b3261e; color: #fff; }
+.btn.danger:hover { background: #8c1d17; }
 .panel { margin-top: 32px; }
 .periods { display: flex; gap: 4px; }
 .periods button { border: 0; background: none; padding: 8px 14px; border-radius: 8px; }
@@ -135,7 +172,7 @@ textarea::placeholder { color: var(--quiet); opacity: 1; }
   .run { grid-template-columns: 1fr auto; padding: 10px; gap: 6px; }
   .run .days { grid-column: 1 / -1; grid-row: 2; grid-template-columns: repeat(15, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .game { transition: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .game, .fold::before { transition: none; } }
 </style>
 </head>
 <body>
@@ -145,6 +182,7 @@ textarea::placeholder { color: var(--quiet); opacity: 1; }
   <label>Nota <input id="demo-grade" type="range" min="1" max="10" step="0.5" value="2"> <output id="demo-out">2</output></label>
   <button type="button" id="demo-paste">Pegar resultado</button>
   <button type="button" id="demo-first">Pegar como primer juego del día</button>
+  <button type="button" id="demo-invite">Pegar invitación a un grupo</button>
 </div>
 <div class="wrap">
   <header class="top">
@@ -166,13 +204,24 @@ textarea::placeholder { color: var(--quiet); opacity: 1; }
         <div class="result" id="result" aria-live="polite"></div>
       </section>
       <section class="streak">
-        <div><h2 id="streak-title" aria-live="polite"></h2><p id="streak-note"></p></div>
+        <div><div class="titled"><h2 id="streak-title" aria-live="polite"></h2><button class="info" type="button" popovertarget="rules" aria-label="How the colors work">i</button></div><p id="streak-note"></p></div>
         <ol class="days" id="days" aria-label="Your last 30 days"></ol>
       </section>
     </div>
 
     <section id="groups">
-      <div class="head"><h2>Your groups</h2></div>
+      <div class="head"><h2>Your groups</h2><button class="view" id="create-toggle" type="button" aria-expanded="false" aria-controls="create">Create a group</button><button class="view" id="join-toggle" type="button" aria-expanded="false" aria-controls="join">Join a group</button></div>
+      <form class="join" id="create" hidden>
+        <label for="new-name">Name your group</label>
+        <input id="new-name" type="text" autocomplete="off" maxlength="30" aria-describedby="create-note">
+        <div class="found"><p id="create-note" aria-live="polite"></p><div class="actions"><button class="btn" type="submit">Create group</button></div></div>
+      </form>
+      <form class="join" id="join" hidden>
+        <label for="invite">Paste your invite link</label>
+        <input id="invite" type="text" autocomplete="off" placeholder="https://">
+        <div class="found" id="found" aria-live="polite"></div>
+      </form>
+      <p class="note" id="group-note" role="status" tabindex="-1"></p>
       <div class="groups" id="group-list"></div>
       <div class="panel" id="panel" hidden>
         <div class="head">
@@ -185,12 +234,19 @@ textarea::placeholder { color: var(--quiet); opacity: 1; }
           <button class="view" id="measure" type="button"></button>
           <button class="view" id="view" type="button"></button>
         </div>
+        <div class="join invite" id="share"></div>
         <ol class="board" id="board"></ol>
-        <h3>Streaks</h3>
-        <ul class="runs" id="runs"></ul>
+        <div class="titled"><h3><button class="fold" id="runs-toggle" type="button" aria-expanded="false" aria-controls="runs">Streaks</button></h3><button class="info" id="runs-info" hidden type="button" popovertarget="rules" aria-label="How the colors work">i</button></div>
+        <ul class="runs" id="runs" hidden></ul>
+        <div class="leave" id="leave"></div>
       </div>
     </section>
   </main>
+</div>
+<div class="rules" id="rules" popover role="dialog" aria-labelledby="rules-title">
+  <h3 id="rules-title">How the colors work</h3>
+  <p>The stronger the color, the more points you got that day. Play more games and play them well to fill it.</p>
+  <ul class="levels" id="levels"></ul>
 </div>
 <script>
 // Each reader takes a real share text and returns [grade before rounding, what to show].
@@ -310,10 +366,15 @@ const people = {
   Lu: { plays: .75, rests: .06, level: 7.6, day: [8.2, 7.1, 8.8, 7.3, 6.0, 9.1, 7.0, 0, 6.9] },
 };
 const groups = [
-  { name: "Sunday crew", members: ["You", "Mora", "Ana", "Leo", "Teo"] },
-  { name: "Office", members: ["You", "Sol", "Nico", "Iris"] },
-  { name: "Family", members: ["You", "Dad", "Lu"] },
+  { name: "Sunday crew", code: "sun-4kd8", members: ["You", "Mora", "Ana", "Leo", "Teo"] },
+  { name: "Office", code: "off-9xw2", members: ["You", "Sol", "Nico", "Iris"] },
+  { name: "Family", code: "fam-7tq5", members: ["You", "Dad", "Lu"] },
+  { name: "Trivia night", code: "tri-3mz6", members: ["Lu", "Iris", "Mora"] }, // not joined yet
 ];
+const icons = {
+  trash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg>',
+  exit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H10"/></svg>',
+};
 const $ = (id) => document.getElementById(id);
 const all = (q) => document.querySelectorAll(q);
 const sum = (list) => list.reduce((a, b) => a + b, 0);
@@ -323,9 +384,9 @@ const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 for (const [name, p] of Object.entries(people)) {
   p.name = name;
   p.history = Array.from({ length: (p.joined || 90) - 1 }, () => {
-    const rest = random() < p.rests, share = p.plays * (.45 + random() * .8);
+    const rest = random() < p.rests, share = p.plays * (.45 + random() * .8), mood = (random() - .6) * 9; // good and bad days
     return games.map(() => {
-      const plays = random() < share, grade = p.level + (random() + random() - 1) * 4;
+      const plays = random() < share, grade = p.level + mood + (random() + random() - 1) * 4;
       return plays && !rest ? Math.round(Math.min(10, Math.max(1, grade)) * 10) / 10 : 0;
     });
   });
@@ -336,7 +397,8 @@ for (const [name, p] of Object.entries(people)) {
   p.history.push(p.day); // the last day is today, a Wednesday
 }
 const me = people.You, span = { day: 1, week: 3, all: 90 };
-let period = "day", view = "squares", measure = "total", group = null;
+let period = "day", view = "squares", measure = "total", group = null, leaving = false;
+const joined = (g) => g.members.includes("You");
 
 const averaging = () => measure === "average";
 const oneDecimal = (g) => g === 10 ? "10" : g.toFixed(1);
@@ -347,7 +409,9 @@ function score(p, range = period, average = averaging()) {
   // An average counts every possible game: one that wasn't played is a 0.
   return average ? { list: sums.map((s) => s / days.length), total: sum(sums) / (days.length * games.length) } : { list: sums, total: sum(sums) };
 }
-const ranked = (g, ...how) => g.members.map((n) => ({ ...people[n], ...score(people[n], ...how) })).sort((a, b) => b.total - a.total);
+// In a group you joined during the demo, your results count from today.
+const player = (g, n) => n === "You" && g.since ? { ...people[n], history: people[n].history.slice(-g.since) } : people[n];
+const ranked = (g, ...how) => g.members.map((n) => ({ ...people[n], ...score(player(g, n), ...how) })).sort((a, b) => b.total - a.total);
 const blend = (at) => at <= .5 ? `color-mix(in oklch, var(--mid) ${at * 200}%, var(--low))` : `color-mix(in oklch, var(--high) ${at * 200 - 100}%, var(--mid))`;
 
 function drawGames() {
@@ -361,18 +425,24 @@ function streakOf(p) {
   const counts = p.history.map((d) => d.filter(Boolean).length);
   let run = 0, best = 0;
   counts.forEach((n, i) => { if (n || i < counts.length - 1) run = n ? run + 1 : 0; best = Math.max(best, run); });
-  return { counts, run, best };
+  return { run, best };
 }
 const days = (n) => `${n} ${n === 1 ? "day" : "days"}`;
-const cells = (counts) => counts.slice(-30).map((n, i) => {
+// One colour in four levels, by the day's total: the sum of its grades, out of 10 per game.
+const most = games.length * 10;
+const dayColor = (level) => `var(--day${level})`;
+const levelOf = (total) => Math.ceil(total / most * 4);
+const cells = (p) => p.history.slice(-30).map((day, i) => {
+  const n = day.filter(Boolean).length, total = sum(day);
   const date = new Date(2026, 11, 23 - 29 + i).toLocaleDateString("en", { month: "long", day: "numeric" });
-  return `<li class="day ${i === 29 ? "now" : ""}" role="img" aria-label="${date}: ${n} of 9 games" title="${date}: ${n} of 9 games" ${n ? `style="--c:${blend((n - 1) / 8)}"` : ""}></li>`;
+  const label = n ? `${date}: ${total.toFixed(1)} points, ${n} of 9 games` : `${date}: no games played`;
+  return `<li class="day ${i === 29 ? "now" : ""}" role="img" aria-label="${label}" title="${label}" ${n ? `style="--c:${dayColor(levelOf(total))}"` : ""}></li>`;
 }).join("");
 function drawStreak() {
-  const { counts, run, best } = streakOf(me);
+  const { run, best } = streakOf(me);
   $("streak-title").innerHTML = `<b>${run}</b> ${run === 1 ? "day" : "days"} in a row`;
   $("streak-note").textContent = `Your best streak is ${days(best)}.`;
-  $("days").innerHTML = cells(counts);
+  $("days").innerHTML = cells(me);
 }
 function animateStreak() {
   if (still) return;
@@ -389,25 +459,96 @@ function animateStreak() {
     { duration: 700, delay: 350 + list.length * 70, fill: "backwards", easing: "ease-out" });
 }
 
+const safe = (text) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt()};`); // people type group names
+const listed = (names) => names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names.at(-1) : names[0];
 function drawGroups() {
   $("group-list").innerHTML = groups.map((g, i) => {
+    if (!joined(g)) return "";
     const place = ranked(g, "day", false).findIndex((p) => p.name === "You") + 1;
-    const others = g.members.slice(1), names = others.slice(0, -1).join(", ") + " and " + others.at(-1);
-    return `<button type="button" data-g="${i}" aria-expanded="${g === group}" aria-controls="panel"><strong>${g.name}</strong>
-      <small>You, ${names}</small><small>You're ${["", "1st", "2nd", "3rd", "4th", "5th"][place]} of ${g.members.length} today</small></button>`;
-  }).join("");
+    return `<button type="button" data-g="${i}" aria-expanded="${g === group}" aria-controls="panel"><strong>${safe(g.name)}</strong>
+      <small>${listed(g.members)}</small><small>${g.members.length === 1 ? "Only you so far" : `You're ${["", "1st", "2nd", "3rd", "4th", "5th"][place]} of ${g.members.length} today`}</small></button>`;
+  }).join("") || "<p>You're not in any group. Create one, or join one with an invite link.</p>";
   all("[data-g]").forEach((b) => b.onclick = () => {
     const next = groups[b.dataset.g];
-    group = group === next ? null : next;
-    $("board").innerHTML = "";
-    drawGroups(); drawPanel();
-    document.querySelector(`[data-g="${b.dataset.g}"]`).focus({ preventScroll: true });
-    if (!group) return;
-    $("groups").scrollIntoView();
-    if (!still) $("panel").animate(
-      [{ opacity: 0, clipPath: "inset(0 0 100% 0)" }, { opacity: 1, clipPath: "inset(0 -8px -8px -8px)" }],
-      { duration: 550, easing: "cubic-bezier(.2,.8,.2,1)" });
+    openGroup(group === next ? null : next, b.dataset.g);
   });
+}
+function openGroup(next, i) {
+  group = next;
+  leaving = false;
+  $("group-note").textContent = "";
+  $("board").innerHTML = "";
+  drawGroups(); drawPanel();
+  document.querySelector(`[data-g="${i}"]`).focus({ preventScroll: true });
+  if (!group) return;
+  $("groups").scrollIntoView();
+  if (!still) $("panel").animate(
+    [{ opacity: 0, clipPath: "inset(0 0 100% 0)" }, { opacity: 1, clipPath: "inset(0 -8px -8px -8px)" }],
+    { duration: 550, easing: "cubic-bezier(.2,.8,.2,1)" });
+}
+
+const linkTo = (g) => "https://daily-leaderboards.example/join/" + g.code;
+function showForm(name) { // "create", "join" or nothing: only one is open at a time
+  for (const [id, label] of [["create", "Create a group"], ["join", "Join a group"]]) {
+    const open = id === name, button = $(id + "-toggle");
+    $(id).hidden = !open;
+    button.setAttribute("aria-expanded", open);
+    button.textContent = open ? "Cancel" : label;
+  }
+  $("new-name").value = $("invite").value = "";
+  $("create-note").textContent = "You'll get a link to invite people.";
+  readInvite();
+}
+$("create").onsubmit = (e) => {
+  e.preventDefault();
+  const name = $("new-name").value.trim();
+  if (!name) { $("create-note").textContent = "Write a name for your group."; return $("new-name").focus(); }
+  groups.push({ name, code: "new-" + Math.random().toString(36).slice(2, 6), members: ["You"], since: 1 });
+  showForm();
+  openGroup(groups.at(-1), groups.length - 1);
+};
+function drawShare() {
+  $("share").innerHTML = `<label for="share-link">${group.members.length === 1 ? "Your group is ready. Send this link to invite people" : "Invite people with this link"}</label>
+    <div class="copy"><input id="share-link" readonly value="${linkTo(group)}"><button class="btn" id="copy" type="button">Copy link</button></div>`;
+  $("share-link").onfocus = () => $("share-link").select();
+  $("copy").onclick = async () => {
+    try { await navigator.clipboard.writeText($("share-link").value); $("copy").textContent = "Copied"; }
+    catch { $("share-link").focus(); } // the browser blocked copying: leave the link selected
+  };
+}
+function readInvite() {
+  const link = $("invite").value.trim(), i = groups.findIndex((g) => link.endsWith("/join/" + g.code)), g = groups[i];
+  $("found").innerHTML = !link ? `<p>Groups are private. Ask someone in the group for the link.</p>`
+    : !g ? `<p>This link doesn't work. Ask for a new one.</p>`
+    : joined(g) ? `<p>You're already in ${safe(g.name)}.</p>`
+    : `<strong>${safe(g.name)}</strong><p>${listed(g.members)}</p><p class="quiet">Your results will count from today.</p>
+      <div class="actions"><button class="btn" type="submit">Join group</button></div>`;
+  $("join").onsubmit = (e) => {
+    e.preventDefault();
+    if (!g || joined(g)) return;
+    g.members.unshift("You");
+    g.since = 1;
+    showForm();
+    openGroup(g, i);
+  };
+}
+function drawLeave() {
+  $("leave").innerHTML = leaving
+    ? `<h3>Leave ${safe(group.name)}?</h3><p>${group.members.length === 1 ? "You're the only member, so the group will be deleted." : "You'll disappear from its leaderboard. To come back you'll need an invite link, and your results will count from that day."}</p>
+      <div class="actions"><button class="btn danger" id="leave-yes" type="button">Leave group</button><button class="outline" id="leave-no" type="button">Stay</button></div>`
+    : `<button class="outline danger" id="leave-ask" type="button">${icons.exit}Leave group</button>`;
+  const ask = (value, focus) => { leaving = value; drawLeave(); $(focus).focus(); };
+  if (!leaving) return $("leave-ask").onclick = () => ask(true, "leave-no");
+  $("leave-no").onclick = () => ask(false, "leave-ask");
+  $("leave-yes").onclick = () => {
+    const { name } = group;
+    group.members = group.members.filter((n) => n !== "You");
+    if (!group.members.length) groups.splice(groups.indexOf(group), 1);
+    group = null; leaving = false;
+    drawGroups(); drawPanel();
+    $("group-note").textContent = `You left ${name}.`;
+    $("group-note").focus();
+  };
 }
 const square = (i, g) => `<div class="square ${g ? "" : "none"} ${g === 10 && period === "day" ? "ten" : ""}" style="--c:${games[i].color}"><span>${games[i].name}</span><b>${g ? show(g) : "–"}</b></div>`;
 function drawPanel() {
@@ -415,7 +556,7 @@ function drawPanel() {
   if (!group) return;
   const before = {};
   for (const row of $("board").children) before[row.dataset.name] = row.getBoundingClientRect().top;
-  const rows = ranked(group), full = averaging() ? 10 : period === "day" ? 90 : rows[0].total;
+  const rows = ranked(group), full = averaging() ? 10 : period === "day" ? 90 : rows[0].total || 1;
   $("group-name").textContent = group.name;
   $("board").innerHTML = rows.map((p, i) => `<li class="row ${p.name === "You" ? "me" : ""}" data-name="${p.name}">
     <span class="rank">${i + 1}</span><span class="name">${p.name}</span>
@@ -426,7 +567,9 @@ function drawPanel() {
     ? '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M0 2h18v4H0zM0 7h12v4H0zM0 12h7v4H0z"/></svg>Show bars'
     : '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M0 0h8v8H0zM10 0h8v8h-8zM0 10h8v8H0zM10 10h8v8h-8z"/></svg>Show squares';
   $("runs").innerHTML = group.members.map((n) => ({ n, ...streakOf(people[n]) })).sort((a, b) => b.run - a.run)
-    .map((s) => `<li class="run ${s.n === "You" ? "me" : ""}"><span class="name">${s.n}</span><ol class="days">${cells(s.counts)}</ol><b>${days(s.run)}</b></li>`).join("");
+    .map((s) => `<li class="run ${s.n === "You" ? "me" : ""}"><span class="name">${s.n}</span><ol class="days">${cells(people[s.n])}</ol><b>${days(s.run)}</b></li>`).join("");
+  drawShare(); drawLeave();
+  if (group.members.length === 1) $("board").before($("share")); else $("leave").before($("share"));
   if (still) return;
   for (const row of $("board").children) {
     const y = before[row.dataset.name] - row.getBoundingClientRect().top;
@@ -475,7 +618,7 @@ function read() {
   drawResult(`<div class="preview"><div class="square graded" style="--c:${blend((grade - 1) / 9)};--on:${grade < 2.5 ? "#fff" : "var(--ink)"}"><span>${name}</span><b>${oneDecimal(grade)}</b></div>
     <div><p class="quip">${line}</p><p>${found[1]}</p></div></div>
     <p class="quiet">Saved results can't be changed.</p>
-    <div class="actions"><button class="btn" id="save" type="button">Save result</button><button class="link" id="discard" type="button">Discard</button></div>`);
+    <div class="actions"><button class="btn" id="save" type="button">Save result</button><button class="outline icon danger" id="discard" type="button" aria-label="Discard result" title="Discard result">${icons.trash}</button></div>`);
   $("discard").onclick = () => { $("paste").value = ""; drawResult(); };
   $("save").onclick = () => {
     const first = !me.day.some(Boolean);
@@ -507,6 +650,28 @@ all("[data-p]").forEach((b) => b.onclick = () => {
 $("view").onclick = () => { view = view === "squares" ? "bars" : "squares"; drawPanel(); };
 $("measure").onclick = () => { measure = averaging() ? "total" : "average"; drawPanel(); };
 
+$("runs-toggle").onclick = () => {
+  const open = $("runs").hidden;
+  $("runs").hidden = $("runs-info").hidden = !open;
+  $("runs-toggle").setAttribute("aria-expanded", open);
+};
+$("create-toggle").onclick = () => { const open = $("create").hidden; showForm(open && "create"); if (open) $("new-name").focus(); };
+$("join-toggle").onclick = () => { const open = $("join").hidden; showForm(open && "join"); if (open) $("invite").focus(); };
+$("invite").oninput = readInvite;
+
+// The browser opens and closes the colour rules (popover); this only places them next to the button.
+$("levels").innerHTML = "<li><i></i>No games played</li>" + [0, 1, 2, 3].map((i) => {
+  const from = i ? Math.floor(most * i / 4) + 1 : 1, to = Math.floor(most * (i + 1) / 4);
+  return `<li><i style="--c:${dayColor(i + 1)}"></i>${from} to ${to} points</li>`;
+}).join("");
+all(".info").forEach((b) => b.addEventListener("click", () => {
+  const box = b.getBoundingClientRect(), rules = $("rules"), up = box.bottom + 290 > innerHeight && box.top > 290;
+  const width = Math.min(300, document.documentElement.clientWidth - 32);
+  rules.classList.toggle("up", up);
+  rules.style.left = `${scrollX + Math.max(16, Math.min(box.left - 12, document.documentElement.clientWidth - width - 16))}px`;
+  rules.style.top = `${scrollY + (up ? box.top - 10 : box.bottom + 10)}px`;
+}));
+
 // Mockup controls only: they write share text into the box, as a player would paste it.
 $("demo-game").innerHTML = games.map((g, i) => `<option value="${i}">${g.name}</option>`).join("");
 $("demo-grade").oninput = () => { $("demo-out").textContent = $("demo-grade").value; };
@@ -518,6 +683,12 @@ function demo(first) {
   $("paste").value = games[i].sample(+$("demo-grade").value);
   read();
 }
+$("demo-invite").onclick = () => {
+  showForm("join");
+  $("invite").value = linkTo(groups.find((g) => !joined(g)) || groups[0]);
+  readInvite();
+  $("groups").scrollIntoView();
+};
 $("demo-paste").onclick = () => demo(false);
 $("demo-first").onclick = () => demo(true);
 drawResult(); drawAll();
