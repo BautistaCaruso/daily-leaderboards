@@ -1,19 +1,14 @@
-import { useEffect, useState } from 'react'
-
 function App() {
-  const [status, setStatus] = useState('checking...')
-
-  useEffect(() => {
-    fetch('/api/health/')
-      .then((response) => {
-        if (!response.ok) throw new Error('Request failed')
-        return response.json()
-      })
-      .then((data) => setStatus(data.status))
-      .catch(() => setStatus('error'))
-  }, [])
-
-  return <h1>Backend: {status}</h1>
+  return (
+    <div className="mx-auto max-w-280 px-6 pb-20">
+      <header className="flex items-center justify-between pt-5 pb-7">
+        <span className="font-display text-xl font-extrabold">Daily Leaderboards</span>
+      </header>
+      <main>
+        <h1 className="font-display text-4xl font-extrabold">Play today's games</h1>
+      </main>
+    </div>
+  )
 }
 
 export default App
