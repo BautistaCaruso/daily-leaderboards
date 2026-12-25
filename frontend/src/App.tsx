@@ -1,3 +1,5 @@
+import GamesBar from './GamesBar'
+
 function App() {
   return (
     <div className="mx-auto max-w-280 px-6 pb-20">
@@ -5,7 +7,8 @@ function App() {
         <span className="font-display text-xl font-extrabold">Daily Leaderboards</span>
       </header>
       <main>
-        <h1 className="font-display text-4xl font-extrabold">Play today's games</h1>
+        <h1 className="mb-4 font-display text-4xl font-extrabold">Play today's games</h1>
+        <GamesBar />
       </main>
     </div>
   )
