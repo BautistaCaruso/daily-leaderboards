@@ -1,3 +1,5 @@
+import { games } from './games'
+
 export type Player = {
   name: string
   grades: number[] // today's grades, in the same order as the games; 0 means not played
@@ -13,6 +15,11 @@ export type Group = {
 export function total(player: Player) {
   const sum = player.grades.reduce((a, b) => a + b, 0)
   return Math.round(sum * 10) / 10
+}
+
+// Divides by every game, so a game that was not played counts as 0.
+export function average(player: Player) {
+  return total(player) / games.length
 }
 
 // 1 for the best total. Players with the same total share a position.

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { position, you, type Group } from './groups'
 import Leaderboard from './Leaderboard'
+import OutlineButton from './OutlineButton'
 
 type YourGroupsProps = {
   groups: Group[]
@@ -8,6 +9,8 @@ type YourGroupsProps = {
 
 function YourGroups({ groups }: YourGroupsProps) {
   const [openId, setOpenId] = useState('')
+  const [showBars, setShowBars] = useState(false)
+  const [showAverage, setShowAverage] = useState(false)
   const openGroup = groups.find((group) => group.id === openId)
 
   return (
@@ -38,8 +41,16 @@ function YourGroups({ groups }: YourGroupsProps) {
       </div>
       {openGroup && (
         <div className="mt-8">
-          <h3 className="mb-4 font-display text-2xl font-extrabold">{openGroup.name}</h3>
-          <Leaderboard group={openGroup} />
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <h3 className="grow font-display text-2xl font-extrabold">{openGroup.name}</h3>
+            <OutlineButton onClick={() => setShowAverage(!showAverage)}>
+              {showAverage ? 'Show total' : 'Show average'}
+            </OutlineButton>
+            <OutlineButton onClick={() => setShowBars(!showBars)}>
+              {showBars ? 'Show squares' : 'Show bars'}
+            </OutlineButton>
+          </div>
+          <Leaderboard group={openGroup} showBars={showBars} showAverage={showAverage} />
         </div>
       )}
     </section>

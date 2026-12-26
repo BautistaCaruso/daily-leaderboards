@@ -1,5 +1,5 @@
 import { games } from './games'
-import { position, ranking, total, you, type Group } from './groups'
+import { average, position, ranking, total, you, type Group } from './groups'
 
 type GradeSquareProps = {
   name: string
@@ -31,12 +31,25 @@ function GradeSquare({ name, color, grade }: GradeSquareProps) {
     </div>
   )
 }
+type ScoreBarProps = {
+  percent: number
+}
+
+function ScoreBar({ percent }: ScoreBarProps) {
+  return (
+    <div className="h-10 w-full overflow-hidden rounded-lg bg-line/50">
+      <div style={{ width: `${percent}%` }} className="h-full rounded-lg bg-action" />
+    </div>
+  )
+}
 
 type LeaderboardProps = {
   group: Group
+  showBars: boolean
+  showAverage: boolean
 }
 
-function Leaderboard({ group }: LeaderboardProps) {
+function Leaderboard({ group, showBars, showAverage }: LeaderboardProps) {
   return (
     <ol className="grid gap-1">
       {ranking(group).map((player) => (
@@ -51,17 +64,21 @@ function Leaderboard({ group }: LeaderboardProps) {
             {player.name}
           </span>
           <div className="order-last flex w-full flex-wrap gap-1.5 md:gap-2 xl:order-none xl:w-auto xl:grow xl:justify-between">
-            {games.map((game, i) => (
-              <GradeSquare
-                key={game.name}
-                name={game.name}
-                color={game.color}
-                grade={player.grades[i]}
-              />
-            ))}
+            {showBars ? (
+              <ScoreBar percent={average(player) * 10} />
+            ) : (
+              games.map((game, i) => (
+                <GradeSquare
+                  key={game.name}
+                  name={game.name}
+                  color={game.color}
+                  grade={player.grades[i]}
+                />
+              ))
+            )}
           </div>
           <span className="w-19 text-right font-display text-2xl font-extrabold tabular-nums">
-            {total(player).toFixed(1)}
+            {showAverage ? average(player).toFixed(2) : total(player).toFixed(1)}
           </span>
         </li>
       ))}
