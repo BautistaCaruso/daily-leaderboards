@@ -1,0 +1,72 @@
+import { games } from './games'
+import { position, ranking, total, you, type Group } from './groups'
+
+type GradeSquareProps = {
+  name: string
+  color: string
+  grade: number
+}
+
+// 6 is shown as 6.0, but a perfect 10 stays as 10.
+function formatGrade(grade: number) {
+  return grade === 10 ? '10' : grade.toFixed(1)
+}
+
+function GradeSquare({ name, color, grade }: GradeSquareProps) {
+  const played = grade > 0
+
+  return (
+    <div
+      style={{ backgroundColor: played ? color : undefined }}
+      className={`flex size-15 shrink-0 flex-col items-center justify-between rounded-lg border-2 px-0.5 pt-0.5 pb-1 text-center md:size-20 ${
+        played ? 'border-transparent' : 'border-dashed border-line text-quiet'
+      }`}
+    >
+      <span className="grid min-h-[2.1em] place-items-center text-[11px] leading-tight md:text-[13px]">
+        {name}
+      </span>
+      <span className="font-display text-xl leading-none font-extrabold md:text-2xl">
+        {played ? formatGrade(grade) : '–'}
+      </span>
+    </div>
+  )
+}
+
+type LeaderboardProps = {
+  group: Group
+}
+
+function Leaderboard({ group }: LeaderboardProps) {
+  return (
+    <ol className="grid gap-1">
+      {ranking(group).map((player) => (
+        <li
+          key={player.name}
+          className={`flex flex-wrap items-center gap-3 rounded-xl px-2.5 py-2 md:px-4 xl:flex-nowrap ${
+            player === you ? 'bg-soft' : ''
+          }`}
+        >
+          <span className="w-6 font-display text-xl font-bold">{position(group, player)}</span>
+          <span className={`grow xl:w-14 xl:grow-0 ${player === you ? 'font-bold' : ''}`}>
+            {player.name}
+          </span>
+          <div className="order-last flex w-full flex-wrap gap-1.5 md:gap-2 xl:order-none xl:w-auto xl:grow xl:justify-between">
+            {games.map((game, i) => (
+              <GradeSquare
+                key={game.name}
+                name={game.name}
+                color={game.color}
+                grade={player.grades[i]}
+              />
+            ))}
+          </div>
+          <span className="w-19 text-right font-display text-2xl font-extrabold tabular-nums">
+            {total(player).toFixed(1)}
+          </span>
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+export default Leaderboard
