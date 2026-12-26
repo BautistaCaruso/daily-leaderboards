@@ -40,7 +40,7 @@ function YourGroups({ groups }: YourGroupsProps) {
         })}
       </div>
       {openGroup && (
-        <div className="mt-8">
+        <div key={openGroup.id} className="mt-8 motion-safe:animate-reveal">
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <h3 className="grow font-display text-2xl font-extrabold">{openGroup.name}</h3>
             <OutlineButton onClick={() => setShowAverage(!showAverage)}>
