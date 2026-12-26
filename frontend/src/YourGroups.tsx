@@ -4,6 +4,9 @@ import Leaderboard from './Leaderboard'
 import OutlineButton from './OutlineButton'
 import GroupStreaks from './GroupStreaks'
 
+const barsIcon = 'M0 2h18v4H0zM0 7h12v4H0zM0 12h7v4H0z'
+const squaresIcon = 'M0 0h8v8H0zM10 0h8v8h-8zM0 10h8v8H0zM10 10h8v8h-8z'
+
 type YourGroupsProps = {
   groups: Group[]
 }
@@ -48,6 +51,9 @@ function YourGroups({ groups }: YourGroupsProps) {
               {showAverage ? 'Show total' : 'Show average'}
             </OutlineButton>
             <OutlineButton onClick={() => setShowBars(!showBars)}>
+              <svg viewBox="0 0 18 18" aria-hidden="true" className="size-4.5 fill-current">
+                <path d={showBars ? squaresIcon : barsIcon} />
+              </svg>
               {showBars ? 'Show squares' : 'Show bars'}
             </OutlineButton>
           </div>
