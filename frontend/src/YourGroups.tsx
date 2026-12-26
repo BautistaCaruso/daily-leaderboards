@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { position, you, type Group } from './groups'
 import Leaderboard from './Leaderboard'
 import OutlineButton from './OutlineButton'
+import GroupStreaks from './GroupStreaks'
 
 type YourGroupsProps = {
   groups: Group[]
@@ -51,6 +52,7 @@ function YourGroups({ groups }: YourGroupsProps) {
             </OutlineButton>
           </div>
           <Leaderboard group={openGroup} showBars={showBars} showAverage={showAverage} />
+          <GroupStreaks group={openGroup} />
         </div>
       )}
     </section>

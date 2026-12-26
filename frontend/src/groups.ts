@@ -1,8 +1,10 @@
+import { sampleDays, toDays, type Day } from './days'
 import { games } from './games'
 
 export type Player = {
   name: string
   grades: number[] // today's grades, in the same order as the games; 0 means not played
+  days: Day[] // the last 30 days, oldest first
 }
 
 export type Group = {
@@ -31,15 +33,27 @@ export function position(group: Group, player: Player) {
 export function ranking(group: Group) {
   return [...group.players].sort((a, b) => total(b) - total(a))
 }
+// Made-up players until the backend sends real groups. "past" has one digit per
+// day before today: how many games were played, at about 8 points each.
+function samplePlayer(name: string, grades: number[], past: string): Player {
+  const player: Player = { name, grades, days: [] }
+  const pastDays = [...past].map((digit) => [Number(digit) * 8, Number(digit)])
+  const playedToday = grades.filter((grade) => grade > 0).length
+  player.days = toDays([...pastDays, [total(player), playedToday]])
+  return player
+}
 
-// Made-up players until the backend sends real groups.
-export const you: Player = { name: 'You', grades: [0, 7.9, 6.5, 8.2, 7.1, 8.8, 0, 6.7, 2.8] }
-const mora: Player = { name: 'Mora', grades: [9.1, 8.3, 7.5, 6, 8.4, 7.2, 8, 0, 7.5] }
-const ana: Player = { name: 'Ana', grades: [7.7, 9.2, 8, 0, 6.9, 8.1, 0, 7, 6.2] }
-const leo: Player = { name: 'Leo', grades: [8.8, 6.1, 0, 7.4, 0, 9.3, 7.7, 8.1, 0] }
-const teo: Player = { name: 'Teo', grades: [5.2, 0, 7, 0, 6.3, 0, 0, 0, 9.5] }
-const sol: Player = { name: 'Sol', grades: [6.1, 5.4, 7.7, 6.8, 0, 7, 5.9, 7.2, 4.1] }
-const nico: Player = { name: 'Nico', grades: [0, 8.6, 0, 7.9, 8.8, 0, 0, 6.6, 0] }
+export const you: Player = {
+  name: 'You',
+  grades: [0, 7.9, 6.5, 8.2, 7.1, 8.8, 0, 6.7, 2.8],
+  days: sampleDays,
+}
+const mora = samplePlayer('Mora', [9.1, 8.3, 7.5, 6, 8.4, 7.2, 8, 0, 7.5], '25444364643244332365446643253')
+const ana = samplePlayer('Ana', [7.7, 9.2, 8, 0, 6.9, 8.1, 0, 7, 6.2], '06644634264446464463429664430')
+const leo = samplePlayer('Leo', [8.8, 6.1, 0, 7.4, 0, 9.3, 7.7, 8.1, 0], '43942063642463646043236460036')
+const teo = samplePlayer('Teo', [5.2, 0, 7, 0, 6.3, 0, 0, 0, 9.5], '40200032230224224200042004020')
+const sol = samplePlayer('Sol', [6.1, 5.4, 7.7, 6.8, 0, 7, 5.9, 7.2, 4.1], '56475064755846570654756485675')
+const nico = samplePlayer('Nico', [0, 8.6, 0, 7.9, 8.8, 0, 0, 6.6, 0], '30420350024300420530240033254')
 
 export const sampleGroups: Group[] = [
   { id: 'sunday', name: 'Sunday crew', players: [you, mora, ana, leo, teo] },
