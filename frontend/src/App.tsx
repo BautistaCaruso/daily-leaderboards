@@ -1,7 +1,9 @@
 import { sampleDays } from './days'
 import GamesBar from './GamesBar'
+import { sampleGroups } from './groups'
 import PasteBox from './PasteBox'
 import Streak from './Streak'
+import YourGroups from './YourGroups'
 
 function App() {
   return (
@@ -16,6 +18,7 @@ function App() {
           <PasteBox />
           <Streak days={sampleDays} />
         </div>
+        <YourGroups groups={sampleGroups} />
       </main>
     </div>
   )
