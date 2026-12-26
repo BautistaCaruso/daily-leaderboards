@@ -33,6 +33,16 @@ export function position(group: Group, player: Player) {
 export function ranking(group: Group) {
   return [...group.players].sort((a, b) => total(b) - total(a))
 }
+
+export function inviteLink(group: Group) {
+  return `${location.origin}/join/${group.id}`
+}
+
+// Whoever creates a group is its first member. The backend will choose the id.
+export function newGroup(name: string): Group {
+  return { id: Math.random().toString(36).slice(2, 10), name, players: [you] }
+}
+
 // Made-up players until the backend sends real groups. "past" has one digit per
 // day before today: how many games were played, at about 8 points each.
 function samplePlayer(name: string, grades: number[], past: string): Player {

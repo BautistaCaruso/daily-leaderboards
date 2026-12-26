@@ -1,25 +1,40 @@
 import { useState } from 'react'
-import { position, you, type Group } from './groups'
+import CreateGroup from './CreateGroup'
+import { newGroup, position, sampleGroups, you } from './groups'
+import GroupStreaks from './GroupStreaks'
+import InviteBox from './InviteBox'
 import Leaderboard from './Leaderboard'
 import OutlineButton from './OutlineButton'
-import GroupStreaks from './GroupStreaks'
 
 const barsIcon = 'M0 2h18v4H0zM0 7h12v4H0zM0 12h7v4H0z'
 const squaresIcon = 'M0 0h8v8H0zM10 0h8v8h-8zM0 10h8v8H0zM10 10h8v8h-8z'
 
-type YourGroupsProps = {
-  groups: Group[]
-}
-
-function YourGroups({ groups }: YourGroupsProps) {
+function YourGroups() {
+  const [groups, setGroups] = useState(sampleGroups)
+  const [isCreating, setIsCreating] = useState(false)
   const [openId, setOpenId] = useState('')
   const [showBars, setShowBars] = useState(false)
   const [showAverage, setShowAverage] = useState(false)
   const openGroup = groups.find((group) => group.id === openId)
+  const isAlone = openGroup?.players.length === 1
+
+  function createGroup(name: string) {
+    const group = newGroup(name)
+    setGroups([...groups, group])
+    setOpenId(group.id)
+    setIsCreating(false)
+  }
 
   return (
     <section className="mt-14">
-      <h2 className="mb-4 font-display text-3xl font-extrabold">Your groups</h2>
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <h2 className="grow font-display text-3xl font-extrabold">Your groups</h2>
+        <OutlineButton expanded={isCreating} onClick={() => setIsCreating(!isCreating)}>
+          {isCreating ? 'Cancel' : 'Create a group'}
+        </OutlineButton>
+      </div>
+
+      {isCreating && <CreateGroup onCreate={createGroup} />}
 
       <div className="grid gap-3 md:grid-cols-3">
         {groups.map((group) => {
@@ -28,16 +43,19 @@ function YourGroups({ groups }: YourGroupsProps) {
             <button
               key={group.id}
               type="button"
+              autoFocus={isOpen} // a card that starts open belongs to a group just created
               aria-expanded={isOpen}
               onClick={() => setOpenId(isOpen ? '' : group.id)}
               className={`cursor-pointer rounded-xl border-2 px-4.5 py-4 text-left ${
                 isOpen ? 'border-ink bg-ink text-page' : 'border-line bg-page hover:border-ink'
               }`}
             >
-              <span className="block font-display text-xl font-extrabold">{group.name}</span>
+              <span className="block font-display text-xl font-extrabold wrap-anywhere">{group.name}</span>
               <span className="block">{group.players.map((player) => player.name).join(', ')}</span>
               <span className="block">
-                You're #{position(group, you)} of {group.players.length} today
+                {group.players.length === 1
+                  ? 'Only you so far'
+                  : `You're #${position(group, you)} of ${group.players.length} today`}
               </span>
             </button>
           )
@@ -46,7 +64,7 @@ function YourGroups({ groups }: YourGroupsProps) {
       {openGroup && (
         <div key={openGroup.id} className="mt-8 motion-safe:animate-reveal">
           <div className="mb-4 flex flex-wrap items-center gap-3">
-            <h3 className="grow font-display text-2xl font-extrabold">{openGroup.name}</h3>
+            <h3 className="grow font-display text-2xl font-extrabold wrap-anywhere">{openGroup.name}</h3>
             <OutlineButton onClick={() => setShowAverage(!showAverage)}>
               {showAverage ? 'Show total' : 'Show average'}
             </OutlineButton>
@@ -57,8 +75,18 @@ function YourGroups({ groups }: YourGroupsProps) {
               {showBars ? 'Show squares' : 'Show bars'}
             </OutlineButton>
           </div>
+          {isAlone && (
+            <div className="mb-6">
+              <InviteBox group={openGroup} />
+            </div>
+          )}
           <Leaderboard group={openGroup} showBars={showBars} showAverage={showAverage} />
           <GroupStreaks group={openGroup} />
+          {!isAlone && (
+            <div className="mt-8">
+              <InviteBox group={openGroup} />
+            </div>
+          )}
         </div>
       )}
     </section>
