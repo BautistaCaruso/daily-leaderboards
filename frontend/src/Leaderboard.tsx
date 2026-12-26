@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { games } from './games'
 import { average, position, ranking, total, you, type Group } from './groups'
 
@@ -37,7 +38,7 @@ type ScoreBarProps = {
 
 function ScoreBar({ percent }: ScoreBarProps) {
   return (
-    <div className="h-10 w-full overflow-hidden rounded-lg bg-line/50">
+    <div className="my-1.5 h-10 w-full overflow-hidden rounded-lg bg-line/50">
       <div style={{ width: `${percent}%` }} className="h-full rounded-lg bg-action" />
     </div>
   )
@@ -50,13 +51,33 @@ type LeaderboardProps = {
 }
 
 function Leaderboard({ group, showBars, showAverage }: LeaderboardProps) {
+  const list = useRef<HTMLOListElement>(null)
+  const tops = useRef(new Map<Element, number>())
+
+  // When a row changes place, it slides there from where it was.
+  useLayoutEffect(() => {
+    if (!list.current) return
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    for (const row of list.current.querySelectorAll('li')) {
+      const before = tops.current.get(row)
+      const now = row.offsetTop
+      tops.current.set(row, now)
+      if (still || before === undefined || before === now) continue
+      row.animate([{ transform: `translateY(${before - now}px)` }, { transform: 'none' }], {
+        duration: 450,
+        easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+      })
+    }
+  })
+
   return (
-    <ol className="grid gap-1">
+    <ol ref={list} className="relative grid gap-1">
       {ranking(group).map((player) => (
         <li
           key={player.name}
           className={`flex flex-wrap items-center gap-3 rounded-xl px-2.5 py-2 md:px-4 xl:flex-nowrap ${
-            player === you ? 'bg-soft' : ''
+            player === you ? 'bg-soft' : 'bg-page'
           }`}
         >
           <span className="w-6 font-display text-xl font-bold">{position(group, player)}</span>
