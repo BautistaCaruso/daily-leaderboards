@@ -7,7 +7,14 @@
   --color-quiet: #615e75;
   --color-line: #cfccdb;
   --color-action: #4338a8;
+  
   --color-danger: #b3261e;
+  
+  --color-day-0: #e9e7ef;
+  --color-day-1: #ffdfba;
+  --color-day-2: #ffb25e;
+  --color-day-3: #f3761b;
+  --color-day-4: #b83608;
 
   --font-display: "Gabarito", "Trebuchet MS", sans-serif;
   --font-body: "Atkinson Hyperlegible", Verdana, sans-serif;

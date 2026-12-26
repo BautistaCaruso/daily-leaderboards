@@ -1,5 +1,7 @@
+import { sampleDays } from './days'
 import GamesBar from './GamesBar'
 import PasteBox from './PasteBox'
+import Streak from './Streak'
 
 function App() {
   return (
@@ -10,8 +12,9 @@ function App() {
       <main>
         <h1 className="mb-4 font-display text-4xl font-extrabold">Play today's games</h1>
         <GamesBar />
-        <div className="mt-7">
+        <div className="mt-7 grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_332px] lg:gap-14">
           <PasteBox />
+          <Streak days={sampleDays} />
         </div>
       </main>
     </div>
