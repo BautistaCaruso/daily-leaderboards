@@ -1,4 +1,5 @@
 import GamesBar from './GamesBar'
+import PasteBox from './PasteBox'
 
 function App() {
   return (
@@ -9,6 +10,9 @@ function App() {
       <main>
         <h1 className="mb-4 font-display text-4xl font-extrabold">Play today's games</h1>
         <GamesBar />
+        <div className="mt-7">
+          <PasteBox />
+        </div>
       </main>
     </div>
   )
