@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react'
 import CreateGroup from './CreateGroup'
-import { newGroup, position, sampleGroups, you, type Group } from './groups'
+import { isMember, newGroup, position, sampleGroups, you, type Group } from './groups'
 import GroupStreaks from './GroupStreaks'
 import InviteBox from './InviteBox'
+import JoinGroup from './JoinGroup'
 import Leaderboard from './Leaderboard'
 import LeaveGroup from './LeaveGroup'
 import OutlineButton from './OutlineButton'
@@ -12,25 +13,38 @@ const squaresIcon = 'M0 0h8v8H0zM10 0h8v8h-8zM0 10h8v8H0zM10 10h8v8h-8z'
 
 function YourGroups() {
   const [groups, setGroups] = useState(sampleGroups)
-  const [isCreating, setIsCreating] = useState(false)
+  const [openForm, setOpenForm] = useState<'none' | 'create' | 'join'>('none')
   const [leftName, setLeftName] = useState('') // the group you just left
   const note = useRef<HTMLParagraphElement>(null)
   const [openId, setOpenId] = useState('')
   const [showBars, setShowBars] = useState(false)
   const [showAverage, setShowAverage] = useState(false)
-  const openGroup = groups.find((group) => group.id === openId)
+  const yourGroups = groups.filter(isMember)
+  const openGroup = yourGroups.find((group) => group.id === openId)
   const isAlone = openGroup?.players.length === 1
+
+  function enterGroup(group: Group) {
+    setOpenId(group.id)
+    setOpenForm('none')
+    setLeftName('')
+  }
 
   function createGroup(name: string) {
     const group = newGroup(name)
     setGroups([...groups, group])
-    setOpenId(group.id)
-    setIsCreating(false)
-    setLeftName('')
+    enterGroup(group)
+  }
+
+  function joinGroup(group: Group) {
+    const joined = { ...group, players: [you, ...group.players] }
+    setGroups(groups.map((other) => (other.id === group.id ? joined : other)))
+    enterGroup(joined)
   }
 
   function leaveGroup(group: Group) {
-    setGroups(groups.filter((other) => other.id !== group.id))
+    const left = { ...group, players: group.players.filter((player) => player !== you) }
+    const updated = groups.map((other) => (other.id === group.id ? left : other))
+    setGroups(updated.filter((other) => other.players.length > 0)) // an empty group is deleted
     setOpenId('')
     setLeftName(group.name)
     note.current?.focus() // the button that was clicked is about to disappear
@@ -40,28 +54,38 @@ function YourGroups() {
     <section className="mt-14">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <h2 className="grow font-display text-3xl font-extrabold">Your groups</h2>
-        <OutlineButton expanded={isCreating} onClick={() => setIsCreating(!isCreating)}>
-          {isCreating ? 'Cancel' : 'Create a group'}
+        <OutlineButton
+          expanded={openForm === 'create'}
+          onClick={() => setOpenForm(openForm === 'create' ? 'none' : 'create')}
+        >
+          {openForm === 'create' ? 'Cancel' : 'Create a group'}
+        </OutlineButton>
+        <OutlineButton
+          expanded={openForm === 'join'}
+          onClick={() => setOpenForm(openForm === 'join' ? 'none' : 'join')}
+        >
+          {openForm === 'join' ? 'Cancel' : 'Join a group'}
         </OutlineButton>
       </div>
 
-      {isCreating && <CreateGroup onCreate={createGroup} />}
+      {openForm === 'create' && <CreateGroup onCreate={createGroup} />}
+      {openForm === 'join' && <JoinGroup groups={groups} onJoin={joinGroup} />}
 
       <p ref={note} role="status" tabIndex={-1} className="wrap-anywhere outline-none">
         {leftName && <span className="mb-4 block">You left {leftName}.</span>}
       </p>
 
-      {groups.length === 0 && (
+      {yourGroups.length === 0 && (
         <p>You're not in any group. Create one, or join one with an invite link.</p>
       )}
       <div className="grid gap-3 md:grid-cols-3">
-        {groups.map((group) => {
+        {yourGroups.map((group) => {
           const isOpen = group.id === openId
           return (
             <button
               key={group.id}
               type="button"
-              autoFocus={isOpen} // a card that starts open belongs to a group just created
+              autoFocus={isOpen} // a card that starts open is a group you just created or joined
               aria-expanded={isOpen}
               onClick={() => {
                 setOpenId(isOpen ? '' : group.id)

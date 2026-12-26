@@ -38,6 +38,14 @@ export function inviteLink(group: Group) {
   return `${location.origin}/join/${group.id}`
 }
 
+export function findByLink(groups: Group[], link: string) {
+  return groups.find((group) => link.trim() === inviteLink(group))
+}
+
+export function isMember(group: Group) {
+  return group.players.includes(you)
+}
+
 // Whoever creates a group is its first member. The backend will choose the id.
 export function newGroup(name: string): Group {
   return { id: Math.random().toString(36).slice(2, 10), name, players: [you] }
@@ -68,4 +76,5 @@ const nico = samplePlayer('Nico', [0, 8.6, 0, 7.9, 8.8, 0, 0, 6.6, 0], '30420350
 export const sampleGroups: Group[] = [
   { id: 'sunday', name: 'Sunday crew', players: [you, mora, ana, leo, teo] },
   { id: 'office', name: 'Office', players: [you, sol, nico] },
+  { id: 'trivia', name: 'Trivia night', players: [mora, sol, nico] }, // not joined yet
 ]
