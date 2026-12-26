@@ -33,6 +33,17 @@ export function dayLevel(day: Day) {
   return Math.ceil((day.points / maxPoints) * 4)
 }
 
+// One background per level, from 0 to 4.
+export const levelColors = ['bg-day-0', 'bg-day-1', 'bg-day-2', 'bg-day-3', 'bg-day-4']
+
+// The points each level covers, as text for the color rules.
+export function levelLabel(level: number) {
+  if (level === 0) return 'No games played'
+  const step = (games.length * 10) / 4
+  const from = level === 1 ? 1 : Math.floor(step * (level - 1)) + 1
+  return `${from} to ${Math.floor(step * level)} points`
+}
+
 // Made-up data until the backend sends real days: [points, games played], oldest first.
 const sample = [
   [31, 5], [38, 5], [12, 2], [29, 4], [41, 6], [0, 0], [18, 3], [35, 5], [71, 9], [9, 1],

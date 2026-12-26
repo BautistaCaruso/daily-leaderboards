@@ -1,11 +1,10 @@
-import { bestStreak, currentStreak, dayLevel, type Day } from './days'
+import ColorRules from './ColorRules'
 import { games } from './games'
+import { bestStreak, currentStreak, dayLevel, levelColors, type Day } from './days'
 
 type StreakProps = {
   days: Day[]
 }
-
-const levelColors = ['bg-day-0', 'bg-day-1', 'bg-day-2', 'bg-day-3', 'bg-day-4']
 
 function countDays(n: number) {
   return n === 1 ? '1 day' : `${n} days`
@@ -20,9 +19,12 @@ function describe(day: Day) {
 function Streak({ days }: StreakProps) {
   return (
     <section>
-      <h2 className="font-display text-3xl font-extrabold">
-        {countDays(currentStreak(days))} in a row
-      </h2>
+      <div className="flex items-center gap-2.5">
+        <h2 className="font-display text-3xl font-extrabold">
+          {countDays(currentStreak(days))} in a row
+        </h2>
+        <ColorRules />
+      </div>
       <p className="mt-1.5 mb-3.5">Your best streak is {countDays(bestStreak(days))}.</p>
       <ol className="grid grid-cols-10 gap-1.25">
         {days.map((day, i) => (
