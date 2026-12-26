@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import CreateGroup from './CreateGroup'
-import { newGroup, position, sampleGroups, you } from './groups'
+import { newGroup, position, sampleGroups, you, type Group } from './groups'
 import GroupStreaks from './GroupStreaks'
 import InviteBox from './InviteBox'
 import Leaderboard from './Leaderboard'
+import LeaveGroup from './LeaveGroup'
 import OutlineButton from './OutlineButton'
 
 const barsIcon = 'M0 2h18v4H0zM0 7h12v4H0zM0 12h7v4H0z'
@@ -12,6 +13,8 @@ const squaresIcon = 'M0 0h8v8H0zM10 0h8v8h-8zM0 10h8v8H0zM10 10h8v8h-8z'
 function YourGroups() {
   const [groups, setGroups] = useState(sampleGroups)
   const [isCreating, setIsCreating] = useState(false)
+  const [leftName, setLeftName] = useState('') // the group you just left
+  const note = useRef<HTMLParagraphElement>(null)
   const [openId, setOpenId] = useState('')
   const [showBars, setShowBars] = useState(false)
   const [showAverage, setShowAverage] = useState(false)
@@ -23,6 +26,14 @@ function YourGroups() {
     setGroups([...groups, group])
     setOpenId(group.id)
     setIsCreating(false)
+    setLeftName('')
+  }
+
+  function leaveGroup(group: Group) {
+    setGroups(groups.filter((other) => other.id !== group.id))
+    setOpenId('')
+    setLeftName(group.name)
+    note.current?.focus() // the button that was clicked is about to disappear
   }
 
   return (
@@ -36,6 +47,13 @@ function YourGroups() {
 
       {isCreating && <CreateGroup onCreate={createGroup} />}
 
+      <p ref={note} role="status" tabIndex={-1} className="wrap-anywhere outline-none">
+        {leftName && <span className="mb-4 block">You left {leftName}.</span>}
+      </p>
+
+      {groups.length === 0 && (
+        <p>You're not in any group. Create one, or join one with an invite link.</p>
+      )}
       <div className="grid gap-3 md:grid-cols-3">
         {groups.map((group) => {
           const isOpen = group.id === openId
@@ -45,7 +63,10 @@ function YourGroups() {
               type="button"
               autoFocus={isOpen} // a card that starts open belongs to a group just created
               aria-expanded={isOpen}
-              onClick={() => setOpenId(isOpen ? '' : group.id)}
+              onClick={() => {
+                setOpenId(isOpen ? '' : group.id)
+                setLeftName('')
+              }}
               className={`cursor-pointer rounded-xl border-2 px-4.5 py-4 text-left ${
                 isOpen ? 'border-ink bg-ink text-page' : 'border-line bg-page hover:border-ink'
               }`}
@@ -87,6 +108,7 @@ function YourGroups() {
               <InviteBox group={openGroup} />
             </div>
           )}
+          <LeaveGroup group={openGroup} onLeave={() => leaveGroup(openGroup)} />
         </div>
       )}
     </section>
