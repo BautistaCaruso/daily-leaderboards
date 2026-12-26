@@ -27,6 +27,10 @@ export function bestStreak(days: Day[]) {
   return best
 }
 
+export function countDays(n: number) {
+  return n === 1 ? '1 day' : `${n} days`
+}
+
 // From 0 (no games) to 4 (best), by the points of the day.
 export function dayLevel(day: Day) {
   const maxPoints = games.length * 10
@@ -51,8 +55,13 @@ const sample = [
   [19, 3], [52, 7], [58, 8], [49, 6], [30, 5], [16, 2], [28, 4], [44, 6], [61, 8], [48, 7],
 ]
 
-export const sampleDays: Day[] = sample.map(([points, played], i) => {
-  const date = new Date()
-  date.setDate(date.getDate() - (sample.length - 1 - i))
-  return { date, points, played }
-})
+// Turns [points, games played] pairs into days that end today.
+export function toDays(pairs: number[][]): Day[] {
+  return pairs.map(([points, played], i) => {
+    const date = new Date()
+    date.setDate(date.getDate() - (pairs.length - 1 - i))
+    return { date, points, played }
+  })
+}
+
+export const sampleDays = toDays(sample)

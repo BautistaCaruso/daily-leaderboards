@@ -18,6 +18,19 @@
 
   --font-display: "Gabarito", "Trebuchet MS", sans-serif;
   --font-body: "Atkinson Hyperlegible", Verdana, sans-serif;
+ 
+  --animate-reveal: reveal 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0 -8px -8px -8px);
+    }
+  }
 }
 
 @layer base {
